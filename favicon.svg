@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="QScms">
+  <defs>
+    <linearGradient id="qsGreen" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="720" height="720" rx="150" ry="150" fill="url(#qsGreen)"/>
+  <text x="400" y="400" text-anchor="middle" dominant-baseline="central"
+        font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900"
+        font-size="430" letter-spacing="-8" fill="#ffffff">QS</text>
+</svg>
