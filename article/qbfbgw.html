@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/qbfbgw.html">
-<meta property="og:url" content="/article/qbfbgw.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/qbfbgw.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="影响你的，不是那些比你差的人，而是比你强的人，可能他表面上没有你强，没有你的工作体面，没有你的着装光鲜亮丽，没有你挣得多，没有你的房子大，没有你的车子贵，甚至没...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2022-08-20</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>影响你的，不是那些比你差的人，而是比你强的人，可能他表面上没有你强，没有你的工作体面，没有你的着装光鲜亮丽，没有你挣得多，没有你的房子大，没有你的车子贵，甚至没有稳定的收入，但他的影响或影响力比你强，仿佛他比你强，也会实实在在的影响到你。更像是有些人说的眼中钉肉中刺一样，甚至与你没有利益关系，但你仿佛认为他一直在你身边影响你、告诫你、</p><p>那么他是谁？每个人内心都有这样一个人，他可能是比尔盖茨、乔布斯、马斯克、马云、刘强东。当也可能是你的男女朋友，是你的闺蜜，随你的无话不说的同学或者哥们。当然，还有可能是你的父母。而这些也都取决于你的生活环境，你的工作环境，以及你的认知水平，可能你的闺蜜针对和你很好，你做事情的时候经常能想起她，用她当作你对标的对象，但她很可能与你的生活环境和工作环境都不同，而在这种影响下，和可能她对你的影响是错误的，但也确确实实的在影响着你。</p><p>找对对标对象才能成功。</p><p>什么是成功，成功不是光鲜亮丽，也不是日争斗金，成功对于每个人的理解都不一样，成功是衣食无忧，成功也可能是生活的快乐感觉，成功可能是随心所以的活着。成功也许是有一个完美的家庭和儿女双全老有所依的状态。而当今的成功被引导成了仿佛统一的模板，考进一个好大学算阶段成功，找到一个好工作算阶段成功，日争斗金万人迷算成功，一日三餐茅台陪伴，节庆周年红包如雨是成功，而这些成功的背后，真的是人人羡慕的成功吗？其实这些基本都是物质上的迷惑，而内心的无比痛苦可能很难宣泄出来，正如同在中国人口众多的社会，任何一个大型企业的老总都不会轻易的去商场购物和散心，甚至都不敢走在街心公园和大厦上的空中花园，在这些公共场合，都会有很多的探照灯在照着他们，你认为他们会自然吗？当然不会，因为一旦有不雅行为，甚至容易被认为是引导的行为，都很可能成为一段时间的麻烦。甚至你会发现，有些人年纪还不大，但已经接替了父辈的工作，明明不能喝酒，却酒肉应酬到深夜，明明心里不爽却又要看场合的表现从容，这不是成功，而是虚伪。</p><p>所以只有你知道了什么是成功，才能在身边，在真实世界，在网络世界，乃至于在虚幻世界去找到你的对标对象。可能你不知道，但实际上他们已经影响到了你。否则你不会想起他们。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/思考/index.html">思考</a>  标签：<a href="https://swbj.qsis.cn/tag/想法/index.html">想法</a>  标签：<a href="https://swbj.qsis.cn/tag/学习/index.html">学习</a>  标签：<a href="https://swbj.qsis.cn/tag/深悟笔记/index.html">深悟笔记</a>  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

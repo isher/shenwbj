@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/ylnwbq.html">
-<meta property="og:url" content="/article/ylnwbq.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/ylnwbq.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="新AI技术使"躺着工作"成真，一个自由职业者和独立开发者的成功案例显示，AI能在极短时间内完成过去一周的工作量。这种现象背后是生产关系的根本变革，从劳动密集型转...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-12</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>上周刷到一个帖子：一个自由职业者自述，他最大的工作习惯不是"早起"，而是"躺着"。他说自己不用坐在电脑前，打开手机浏览器聊天框，对着龙虾说一句"帮我写一个功能"，它就给你写好了。不用学编程，不用等排期，不用跟老板开会。上床、开浏览器、打字、睡觉。一天8小时，产出量是过去一周的4倍。</p><p>这不是个案。上个月，一个做独立开发的年轻人说他不用搭团队，一个人加上豆包的本地AI，就能独立完成一个小工具从想法到上架的全流程。他凌晨3点打开浏览器，跟AI说了需求，AI给代码，AI给测试，AI给部署，AI给推广文案。从头到尾，他本人只动嘴，没动过手。</p><p>然后是广而告知。他不需要自己找渠道、写宣传语、策划活动，全部交给AI。一个人、一部手机、一个聊天框，就把产品推到了用户面前。</p><p>这些不是科幻，是正在发生的现实。但问题不在"能用"，而在"为什么能用"以及"躺平"这个词该不该如此轻描淡写地提起来。</p><p>从观世事看，AI带来的效率跃迁不是"工具升级"，而是一种生产关系的重构。过去，一个人做一份产品需要：找需求、写代码、做设计、写测试、部署、推广。每一步都消耗时间、体力、注意力。现在，每一步都可以由AI替你做，或者由AI辅助你做。当所有步骤都不需要人动手，"人"的参与方式只剩下"提出需求"和"审一遍"，而这两件事，一个人一天可以做很多遍。</p><p>所以悟本质："躺着挣钱"的底层不是懒，是劳动的替代结构发生了根本改变。过去劳动是体力密集型，一个人一天干一件事；现在劳动是注意力密集型，一个人一天干十件事。效率不是在"做更多"里提升的，是在"更少的投入"里提升的。这不是什么伟大的发现，但它是结构性变化的起点。</p><p>更深一层：当AI可以写代码、做产品、做推广，"自由职业"的定义就变了。过去自由职业者的特征是"独立"，一个人做一件事。现在特征是"一家之主"，一个人养一个公司，养一个团队，养一种生活方式。自由不是"不做"，自由是"不需要别人做"。当你一个人就能完成从前需要50人的团队做的事，你就不需要那50个人。</p><p>但思有度要追问的恰恰是：这到底解决了什么问题？</p><p>表面上看，这是一个效率的故事。但实际上，它是一个注意力的故事。一个人之所以"躺着"，不是因为AI让工作变轻松了，而是因为AI让工作变省力了。而省力意味着你的注意力不需要那么多，以前一个需求要编码三天，现在一句Prompt就行了。你的大脑不需要那么累，所以你可以躺。问题是当你的大脑不需要那么累的时候，你靠什么维持注意力？</p><p>答案并不是思考消失了。你和AI的交互是一种新形态的思考。你给指令，AI出结果。安排任务的时候，你要预判AI会碰到什么错误，可能要一步一步辅助AI修正。这是高阶思考能力。你以为你在工作，其实你在"点菜"。你点一道菜，AI做完了端上来，接着继续下一项。沉浸在持续的交互里，你甚至不知道自己有没有吃。</p><p>这引向一个谁都没认真想过的问题：当AI完成了思考和执行，人还剩什么？</p><p>答案藏在消费层面。当产品、推广、文案都可以一键生成，"需求"本身就可能是在AI交互过程中被自然产生的，而不是你深思熟虑后的判断。你躺床上跟豆包说"写一个记账小程序"，AI给你写完了，你用了，你推广了。整个过程行云流水，但你问自己："这个需求是我想出来的吗？"你说不清楚。需求可能是一个随机对话的副产品，一个AI"猜"你需要的东西，一个算法根据你的历史交互推荐给你的。你根本没有做出任何"选择"，你只是被推上去了。</p><p>所以行有矩需要三层：短期，意识到"躺在床上挣钱"的模式需要你主动保留至少一个"思考环节"，不要完全依赖AI，至少要有"我要什么"的判断，否则你就是"AI替你做决定，你来做执行"。中期，建立"AI辅助但有自主判断"的工作流程，让AI做执行，你做判断，而不是让AI做判断你来做执行。长期，审视自己"躺着挣钱"背后的真实状态：你到底是"更轻松了"，还是"更轻了"？如果更轻了，你需要找到更重的锚点，一个需要深度思考、需要真实互动、需要面对面的工作方式。</p><p>躺平不是懒，是效率革命。但效率革命不是让你更懒，是让你更自由。真正的自由，不是"不用干活"，而是"怎么干都行"。但如果你发现"怎么干都行"里没有"怎么干思考"，那恭喜你，你不是自由，你是被效率驯服了。效率驯服了你注意力的方向，注意力的方向驯服了你是谁。在这个意义上，一味顺着这套模式滑下去，会慢慢丢失主动思考的根基。</p><p>不过，这并不否定这种躺着挣钱的独特价值。对着AI对话换取效率，手机轻轻输入指令，电脑硬盘飞速转动，AI接手繁重的执行，搞定代码，敲定产品框架，产出配套文案。很多人想要的，恰恰就是这份松弛。不用被困在工位，不用周旋于复杂协作，只凭想法和判断驱动一切，这正是AI送给普通人全新的工作形态。守住自己的判断权，这份躺，才是一种从容的选择。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>  标签：<a href="https://swbj.qsis.cn/tag/躺着挣钱/index.html">躺着挣钱</a>  标签：<a href="https://swbj.qsis.cn/tag/自由职业劳动方式注意力思考/index.html">自由职业、劳动方式、注意力、思考</a>  标签：<a href="https://swbj.qsis.cn/tag/AI办公躺平效率革命工具依赖思维褪色/index.html">AI办公、躺平、效率革命、工具依赖、思维褪色</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

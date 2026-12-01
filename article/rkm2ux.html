@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/rkm2ux.html">
-<meta property="og:url" content="/article/rkm2ux.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/rkm2ux.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="红枣补血实为误区。现代医学证实其非血红素铁含量低，吸收率微乎其微，不能纠正贫血。中医理论虽有"养血安神"之说，实则强调补脾为造血之本，并需方剂配伍。源于民间传播...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-30</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>今天我想再谈一次关于红枣补血的问题，这就是谣言。为什么说它是谣言呢，以前我也特意了解过，到最后做知识总结的时候，脑子里就只记住了一句，大枣不补血。不过也没关系，今天就重新学一遍，慢悠悠地，把这件事给大家讲清楚。</p><p>首先，咱们先把定义捋明白。如果说的这个补血，是现代医学里面，纠正缺铁性贫血，提升血红蛋白，那红枣，完全没有这个本事。它里面含的，是非血红素铁，本身含量就不高，吸收率还微乎其微。单靠吃大枣，想达到治疗意义上的补血，根本做不到。</p><p>接下来，就聊聊中医这边的事。为啥那么多人，都误以为红枣能补血呢。</p><p>《神农本草经》里面，写大枣是，安中养脾，补少气、少津液，和百药。落脚点，本来就在脾、气还有津液上，并没有直接说它能补血。张仲景写《伤寒论》，方子里面大量用枣，可大枣大多都是佐使的角色。用来和营卫，护胃气，缓药性。像桂枝汤、炙甘草汤里面的枣，是放在一整个方子里头，配合别的药来养营。可不是单独揪出来，拿来补血的。这里面的道理也简单，脾是气血生化的源头，把脾养好了，营液才能够充足。这属于固本培元，不是直接往血脉里面填血。</p><p>到这儿就能看出来，大枣的本分，其实是养脾，补中益气，健脾。但大家心里要清楚，脾还分阴阳，不是随便什么情况都能健脾。一旦吃反了，说不定还生出痰湿，肚子胀闷，痰多。</p><p>等到了明清的本草，才慢慢有了更进一步的推演。黄元御说大枣，长于补血而短于补气。张锡纯也讲，它津液浓厚滑润，最能滋养血脉。这里的关键是，这都是医家，在营血、脾阴这套中医框架下面做的解读，还停留在病机的层面。不是说枣里面自带血，而是它味甘质润，能够补益脾精，滋养脾阴。脾阴足了，营血，才慢慢充盛起来。也有本草把大枣叫作脾经血分药，归到和血相关的门类里。可前提，依旧是辨证，是配伍，不是随便生吃几颗就行。</p><p>这里有个很要紧的点，就是滋脾阴。在脾阴虚的前提下，大枣才能发挥它健脾的作用。</p><p>后来历代本草汇总，现代中药学，就把它的功效归纳成，补中益气，养血安神。这个养血，是对古籍医理的浓缩。对应的，是脾虚、气血不足带来的那一堆难受的感觉，面色萎黄，身子发乏，心慌，还有脏躁。它改善的，是这一组虚的征象，不等同于西医说的，把血红蛋白提上去。放在方剂里面，它常常还要搭配当归、白芍这些真正擅长养血的药。单独一味大枣，力量实在有限。</p><p>民间呢，两条线索，就在这儿汇合了。一条，是中医本身的象思维，色红入血。枣皮红红的，自然而然，就让人联想到血。再一条，就是药食同源。枣随手就能拿到，味道又甜。它就慢慢从方剂里面跑出来，不再只是配伍里的佐药，变成单独拿来吃的食疗东西。再经过一本本食疗书，还有那句日食三颗枣的民谚，传来传去。那一长串，健脾以助生血、养营以缓虚象的道理，直接就被砍掉了，最后就剩下简简单单一句话，红枣能补血。</p><p>再往深一层说，研究五行的人，就拿《黄帝内经》的五色入五脏来说事。赤色属火，入心，心主血，于是就有了色红入血这么一个联想链。可按五行原本的配法，赤色本该入心。大枣味道是甘的，甘属土，本来该入脾。所以它不能单凭一个红色，就划到血分里面去，是两套象叠加在一起了。等到通俗化传播的时候，大家单单揪出红色等于入血这一截，把甘味入脾这个最要紧的主干，反倒给淡忘了。</p><p>各种各样的养生内容，又把这个简化的版本拿出去扩散。不再标明，这只是中医特定语境下的证候描述，直接翻译成老百姓听得懂的话，吃红枣就能补血，还能治贫血。甚至有些书，不加分辨，直接就把养血和补铁补血画上等号。到这个地步，原本在中医体系里面，带着重重边界的表述，就成了人人都信的说法。</p><p>整条链条的要害就在这儿。源头，是健脾以资营血，慢慢推演成养血。再经过民间的口口相传，把所有的限定条件全部抽走，偷换成，吃红枣就可以补血。中医本身的理论表述，不等于谣言。但是剥离掉所有语境之后，到处流传的这个通俗版本，就是那个广为流传的误会。</p><p style="background-color: transparent;">咱们不能拿着中医理论，去给这个五行入心就能养血补血的说法打掩护。中医的核心思路，是补脾，来帮助气血化生。所谓养血，也是在方剂配伍的前提下，去调理血虚的证候。从来就没有说，单独吃大枣，就能达成补血的效果。书上写的养血安神，是病机层面的概括，可不是什么食疗广告。</p><p>大家都知道我说话直，原本这篇文章写完之后火药味很浓，所以后来让豆包给我改了下，温和混多。而段落和大意不变。同时谨慎周易学者误导了中医学的内容。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/中药/index.html">中药</a>  标签：<a href="https://swbj.qsis.cn/tag/红枣/index.html">红枣</a>  标签：<a href="https://swbj.qsis.cn/tag/大枣/index.html">大枣</a>  标签：<a href="https://swbj.qsis.cn/tag/补血/index.html">补血</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

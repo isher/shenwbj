@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/nh3b1o.html">
-<meta property="og:url" content="/article/nh3b1o.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/nh3b1o.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="结构化工作汇报 / 提案框架核心是通过 “结论 - 原因 - 方案 - 验证 - 分析 - 总结” 的闭环逻辑，实现高效沟通与精准决策，而非单纯罗列工作。1. ...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2025-10-20</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>结构化工作汇报 / 提案框架</p><p>核心是通过 “结论 - 原因 - 方案 - 验证 - 分析 - 总结” 的闭环逻辑，实现高效沟通与精准决策，而非单纯罗列工作。</p><p>1. 结论先行</p><p>抛出核心结论或明确目标，比如 “本周需优先完成 XX 项目的需求评审”，让听众 / 读者第一时间抓住核心，避免信息混淆。</p><p>2. 要做的原因（解决什么问题）</p><p>阐述行动的必要性，聚焦 “痛点” 或 “目标价值”。</p><p>*  解决现有问题：如 “当前需求文档存在 3 处逻辑漏洞，若不评审会导致开发返工，延误项目周期”。</p><p>*  实现核心目标：如 “完成评审可确保开发方向与业务需求一致，降低后期修改成本”。</p><p>3. 打算怎么做（与之前的差异）</p><p>清晰列出具体行动步骤，并突出与过往做法的区别，体现优化思路。</p><p>*  具体做法：1. 周三前收集各部门反馈；2. 周四组织产品、开发、测试三方评审会；3. 周五输出修订版文档。</p><p>*  与之前不同：过往仅由产品部内部评审，本次新增测试部门参与，提前规避测试阶段的需求理解偏差。</p><p>4. 验证效果</p><p>设定可量化、可落地的效果验证标准，避免 “凭感觉判断”。</p><p>*  例：评审后需求文档的修改次数≤1 次；开发团队对需求的理解一致率达 100%（通过会后问卷调研）。</p><p>5. 讨论分析</p><p>预判可能的风险、挑战，并提出应对思路，同时开放讨论空间。</p><p>*  潜在风险：测试部门因项目忙无法参会。</p><p>*  应对思路：提前与测试负责人协调时间，若无法参会则提前收集书面反馈，会上由产品部代为转达。</p><p>*  开放讨论：邀请参会者补充其他可能的风险点或更优执行方案。</p><p>6. 总结（明确负责人）</p><p>收尾时重申核心结论、关键时间节点，并明确具体负责人，确保责任落地。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/开会/index.html">开会</a>  标签：<a href="https://swbj.qsis.cn/tag/总结/index.html">总结</a>  标签：<a href="https://swbj.qsis.cn/tag/六要素/index.html">六要素</a>  标签：<a href="https://swbj.qsis.cn/tag/实操方略/index.html">实操方略</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

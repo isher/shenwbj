@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/xacxqr.html">
-<meta property="og:url" content="/article/xacxqr.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/xacxqr.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="明确劝告的局限性，需区分客观事实与情绪驱动。决策应基于当前情境而非过往投入，综合评估预期回报与风险承受能力。建议仅作为辅助思考，关键仍在于自身对现实条件及底线阈...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-09-17</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>生活里我们常说，听人劝，吃饱饭。可现实的两难往往藏在这里。别人的劝告，既有可能点醒迷途的人，也有可能把人推向更深的困境。</p><p>劝你及时止损的逆向声音，未必就是真知。它看见的或许是眼前的煎熬，却看不到低谷之后即将到来的转机，一味听从，很容易在黎明到来之前选择退场，错失本该属于自己的机会。</p><p><span style="color: rgb(255, 0, 0);">劝你咬牙坚守的顺向声音，也未必就是力量。</span></p><p>很多时候这份鼓励，只是旁观者的一腔热血，他们看不见不断累积的沉没成本，看不见已经彻底崩坏的客观条件。顺着这份劝告一路向前，执念就会伪装成毅力，让人在错误的道路上越陷越深。</p><p>旁人可以轻易说出 “放弃” 或者 “坚持”，但所有选择带来的后果，终究要我们自己一力承担。</p><p><span style="color: rgb(255, 0, 0);">大部分建议，只输出立场，却不会替我们计算代价。</span></p><p>所以听劝，从来不是直接收下别人给出的最终答案。不要把他人的结论当成行动指令，而是把劝告当作一面镜子，用来照见自己思维里的盲区。我们要学会剥开话语表层，去审视建议背后的依据，</p><p>对方是否了解全部事实？</p><p>判断来自客观现实，还是个人情绪与固有经验。</p><p>做抉择的时候，要跳出已经付出的沉没成本。一件事该不该继续，不看我们已经投入了多少时间、精力，而是要看往后继续投入，能不能拿到相应的回报，最坏的结局，自己是否能够承受。</p><p>不必困在 “要么死磕到底，要么全盘推倒” 的二元选择之中。可以给自己设置明确的红线，划定时间、精力与资源的上限。</p><p>到了边界，纵使千万人劝你坚守，也要果断停下！！！也可以收缩规模，降低投入，用小成本继续验证可能性，不必孤注一掷！！</p><p>劝告只是参考，而非标准答案。真正做决定的标尺，不在别人的嘴里，而在冰冷客观的现实，以及自己对结局的承受能力。听人劝，但永远不要交出自己的判断力。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>  标签：<a href="https://swbj.qsis.cn/tag/生活/index.html">生活</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

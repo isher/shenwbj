@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/g5rrsn.html">
-<meta property="og:url" content="/article/g5rrsn.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/g5rrsn.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="推荐算法主动替你做了选择,你只需简单滑动手指就收获海量内容,但你已失去真正自由的根基——改变选项的能力。被套路消费的人以为自己即时做出选择,其实早已被算法预设轨...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-12</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>问题是：当你"选择"读什么，你真的是在"选择"吗？</p><p>从一个简单的视角看：推荐算法是在替你选。它根据你的过往行为预测你可能感兴趣的内容，然后推送给你。你点击了，它就"印证"了这个预测，继续推送。这是选择吗？还是算法替你做了一次选择，然后让你以为那是你做的？</p><p>在哲学上，这关乎"选择自由"的定义。传统观点认为，选择是主体对意向的自主表达，不受外部干预。但问题在于：如果一个系统在实时改变你"想要什么"，它是在限制选择，还是在提供选择？</p><p>从"观世事"出发，我们首先看到的不是哲学，而是现象。每个人都在刷短视频、看新闻、搜内容，行为模式惊人地一致——你打开一个App，先滑一下，看到两个相似的，选了推荐的，然后又被相似的困住。整个过程流畅、无痛、高效。没人觉得这有什么问题。</p><p>但这恰恰是最危险的地方。推荐系统不是在给你选项，它在给你答案。它告诉你"应该想知道什么"，然后让你只看到那些内容。选择变成了被预设的，你以为自己在做决定，其实你的决定已经被算法你已经在这一步完成了——然后你只不过觉得应该同意。</p><p>更深的追问是：如果推荐系统确实改变了我们"想要什么"，那自由意志还是自由意志吗？</p><p>这引向悟本质。选择自由的根基不在于"我有没有选项"，而在于"我有没有改变选项的能力"。一个被算法完全控制的消费者，他没有改变选项的能力——他能看到选项，但他不能改变选项。自由意志不是拥有所有选项，而是能拒绝所有选项。</p><p>推荐算法的本质是预测。它预测你会点击什么，然后推送什么。但"预测"和"选择"之间有巨大的鸿沟。预测是一种单向的牵引，选择是多向的博弈。当算法把信息流变成一列不停转的火车，你被带着走——那是驯服，不是自由。</p><p>所以思有度需要追问：在这个时代，"自由"还意味着什么？</p><p>答案可能是：自由不是不受限制，而是限制了你所看不到的限制。一个受算法保护的消费者，他看不见别的选择，所以他的自由幻觉照常成立。真正的自由，是有能力看见限制，并且选择忽略这些限制。</p><p>当前的问题不是算法禁止了什么，而是算法让你看不到什么。禁止是硬性的，你看不到是软性的，软性的更致命，因为它被包装成"建议"、"推荐"、"为你精选"。你以为这是帮助，这是关怀，这是体贴——其实是收编。</p><p>所以行有矩：短期，定期做"信息审计"——看看自己最近两周主要消费的信息类别，是不是只有一种？如果是，这就是算法的成果，不是你的选择。中期，主动打破信息茧房，尝试阅读与自己观点不同的深度内容，不是为了说服别人，是为了确认自己真的没被绑住。长期，培养信息消费的自主习惯：固定时间窗口获取信息，开放地获取多元观点，然后判断哪些是自己真正想看的，哪些是被推送的。</p><p>选择自由不是一个终态，而是一个持续实践。每一次你主动看了一条自己本来不会看的信息，你都在夺回一部分自由。每一次你以为自己只是在刷视频，但你突然有一个念头想去了解一个完全不同的话题，你都在对抗算法的一次成功。选择自由不是一次性的权利，是每一天都在练习的本事。</p><p>算法给了我们前所未有的信息获取能力，也给了我们前所未有的信息控制能力。你用后者，还是用前者？——这个选择，才是这个时代真正的选择。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/格物思理/index.html">格物思理</a>  标签：<a href="https://swbj.qsis.cn/tag/选择自由推荐算法驯服抵抗算法信息茧房/index.html">选择自由、推荐算法、驯服、抵抗、算法、信息茧房</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

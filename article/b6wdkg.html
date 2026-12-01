@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/b6wdkg.html">
-<meta property="og:url" content="/article/b6wdkg.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/b6wdkg.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="患者因多病被迫“慢生活”却与社会现实冲突不断。首次自主策划北戴河行程虽选智慧民宿且价格合理，但满足不了“大床需求”引发住宿矛盾；次调青岛仍受民宿设施局限及海鲜市...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-08-07</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>我不知道我能活多久，但是我的身体确一年不如一年，中国的疑难杂症里，我的身体占了半数以上。目前最好的维持方法就是本着一个字“慢”，让生活慢下来。</p><p>虽然这明显不符合我的性格，但让自己快乐，自由自在的慢下来也是我的目标和任务。但我发现，这社会上好像压根就没有慢生活的方法，就算有，也不是在北京。前两天我对着手机发呆，甚至好像连一款游戏都没有慢下来的，哪怕是打麻将，都希望对方快点打。这个“慢”字何等的难啊。</p><p>不过大概在3年前，我已经做好了可能随时要挂的准备了。而我最不放心的，就是父母和妻子孩子，父母的老思想让他们跟不上时代，他们现在还相信“品牌”的价值，而孩子性格是天生自己把苦水往自己肚子里咽，为别人提供足够情绪价值的人，他甚至不知道什么是对，什么错，更没有健全的逻辑思想和思考能力。妻子随她爸，胆小怕事，事事忍让，属于缩着头过日子的，容易上当的那一类。她们对于物价的普遍敏感性偏低，对于事务环境下的物价阶梯没有结构性的认知。不过还好，夫人从事的工作给她了一定的约束性，也符合她的性格特点，能让她在事业上能有稳定发展。</p><p>三年前，夫人和孩子想去北戴河一带玩水。而一般出游规划基本都是我做，从交通、到住宿、到游玩景点，都是我来规划，而我的规划模式就像小公司业务出差一样，时间一点不浪费，成本节约到最低：而住宿必须有前台，房子要大，住的必须要舒服，价格还要绝对便宜，酒店出行更是要方便，可以说把时间和成本压缩到了极致。</p><p>而那次我没有规划，甚至没有过问，毕竟她跟我出去玩很多次了，大概知道怎么定住址，怎么选房间，如何安排出行方式。她定的房间，出行是自驾，带着两个妈，一个孩子，住的是自家开的智慧型民宿，二层小楼，自带前台24小时服务，旺季价格200多，总的来说还是说得过去。而且据说距离渔船出海位置很近，买海货很方便，她们玩的都不错。</p><p>不过话说回来，每个人对于“玩的不错”的体验是不一样的，甚至说相差很大的。有的人会明确的描述自己的体验，有的人则更倾向于享受型的，还有的人，例如像二十世纪50年代左右，不挣不抢的父母来说，对于“不错”的衡量标准就更低了，甚至还会经常骗自己。所以对于他们每个人嘴里的不错，我都很难衡量。</p><p>不过那次的安排，我内心里暂且信了她安排的不错，但我也绝对相信，带着一群什么都“凑活儿”的人，不错也到不了哪里去。</p><p>这次，夫人和儿子又想去海边，不知道哪根筋抽了，突然想去青岛。同样，我依然不过问，让她自己安排，她选房子差不多花了一星期的时间，核算住房成本、环境、效果和出行距离的时间安排。如果是我，我会考虑性价比和极致的舒适，她更在乎环境的效果和价格。结果我看到她发回来的照片，真的差点哭了，房子空间正经不错，装饰也不错，按照老的标准属于商务间，可气人的是，是一张1.8的大床，而不是双床。又不是没钱，又要委屈自己，哎。而且这个季节去，大多数海鲜没肉，海事封海。海边封锁的多，能下去的海边像煮饺子，其实让我来说，各种不爽。</p><p>就像前几天四川的哥们来北京，非要吃烤鸭一样，夏天的鸭子同样也是瘦小没肉，口感其实与冬天比差距很大，也不是老传统吃烤鸭的时节。可是没办法，市场化高于一切，甚至高于传统、高于时令。</p><p>我说道这里，虽然没说明白，但应该也能猜到一些了吧? 她们比我四川的哥们更惨，她们没吃到海鲜。</p><p>不过至少这两次，能体现出一个问题，就是她一个人多少能带着脑子走出去了，会算计了，不是像大多数人那样，仅仅带着钱走出去。</p><p>我在想，如果我走后，她和儿子一起过，从买东西，到出游，基本上被骗的几率已经很低了。或者说，除非虚荣心爆发，否则钱慢慢花，应该够让她们过完这辈子。</p><p>当然，如果她再嫁人，或者叫搭伙过日子，只要不碰到骗子，也是完全没问题的了。而就对于碰到骗子这种事来说，不是说不想碰到就不碰到，而是骗子可能本身就是奔着她来的，也可能是认识之后，才让对方转型为骗子的。是的，我想的有点远，但这确实是要考虑的问题，毕竟谁也不知道明天会发生什么。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/儿子/index.html">儿子</a>  标签：<a href="https://swbj.qsis.cn/tag/生活/index.html">生活</a>  标签：<a href="https://swbj.qsis.cn/tag/想法/index.html">想法</a>  标签：<a href="https://swbj.qsis.cn/tag/想念/index.html">想念</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

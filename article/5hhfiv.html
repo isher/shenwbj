@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/5hhfiv.html">
-<meta property="og:url" content="/article/5hhfiv.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/5hhfiv.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="“这次国务院食安办等部门对预制菜国标征求意见稿，即《食品安全国家标准 预制菜》、《预制菜术语和分类》和《推广餐饮环节自主明示的公告（公开征求意见稿）》。基本就是...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-02-09</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>“这次国务院食安办等部门对预制菜国标征求意见稿，即《食品安全国家标准 预制菜》、《预制菜术语和分类》和《推广餐饮环节自主明示的公告（公开征求意见稿）》。基本就是沿用 2024 年六部委文件的定义逻辑，只是文字更规整、多了保质期 / 防腐剂要求，而这次发布的目的，就是敲黑板提醒广大人民群众，这些都不属于预制菜！”</p><p>本次提到的六部委是：市场监管总局（市监局）、教育部、工信部、农业农村部、商务部、国家卫生健康委（卫健委）。</p><p>这次卫健委再次明确，什么是预制菜：</p><p>明确：预制菜 = 预包装、工业化、加热即食的菜肴（写清需加热的）</p><p>明确排除：主食类、净菜、即食食品、中央厨房制作的菜肴</p><p>主要区别：预制菜，只要需要加热的（包装写清）、具备菜肴属性的、工业化生产菜肴属性的，都属于预制菜，就算你认为可以凉着吃，也属于预制菜，剩余均不属于预制菜。</p><p>我发现了几个问题：</p><p>六部委的办公地址均有食堂，提供早、中餐和晚餐大多为先切现钞先做，他们在工作日期间是不涉及到去外面餐厅就餐的机会的。而休息日，是否有请、是否去自己的别墅小酌，也无人知晓，而对于类似于预制餐食的一些店铺，接触相对少了很多，所以根本不在乎是否为预制菜。</p><p>先说不属于预制菜的：</p><p>预制菜等于预包装菜，但排除了中央厨房做完之后再进行预包装发给各个终端门店的行为。显然是把明确是预制菜的内容规划到明确排除的范围内了。</p><p>西贝的21元古法戗面馒头明明不是终端店铺生产，但因为中央厨房制作，以及是主食类，所以明确排除不是预制菜，扩展：狗不理包子、庆丰包子、都不采用店内现包的产品，但由于也符合上述两项内容，不属于预制菜。</p><p>所有品牌快餐，如早期知名品牌：丽华快餐、千喜鹤、健力源、馨品餐饮、麦金地、七鲜小厨（京东）、宅食送、香飘飘等，这些原本就无门店的央厨品牌，原本是否用的商业大包装版预制菜和净菜二次加工并不清楚，但现在可以忽略这些企业的进货模式了，从他们这里开始，明确不属于预制菜，因为他们自己就是中央厨房加配送的模式。</p><p>即食食品不属于预制菜，下面这些均为即食食品：</p><p>火腿肠、午餐肉（预包装熟肉制品、无需加热）</p><p>泡椒凤爪、真空卤味（休闲即食肉 / 禽制品，可以不用加热）</p><p>即食鸡胸肉、蛋白棒（代餐即食、无需加热也能吃）</p><p>水果罐头、鱼罐头（开罐即食罐头、无需加热也能吃、好不好吃另说）</p><p>即食沙拉、三明治（即食冷食，无需加热）</p><p>包装薯片、饼干（即食零食，无需加热）</p><p>真空卤味是什么？就是例如全聚德的袋装烤鸭，山东德州扒鸡，四川的双流老妈兔头、王妈手撕兔，只要不在外包装写“需加热”的，均不属于预制菜。</p><p>主食类食品除了馒头、包子还有哪些？方便面、螺蛳粉、面条。</p><p>看了这么多都不是预制菜，真的与我这浅薄认知相撞严重，再看看什么是预制菜：</p><p>预制菜特征总结：符合 “预包装 + 工业化菜肴 + 需加热即食”，即具有“菜肴”属性，需要加热的</p><p>一、中式家常硬菜（速冻 / 常温）</p><p>梅菜扣肉、鱼香肉丝、红烧排骨、宫保鸡丁（加热即食）</p><p>剁椒鱼头、回锅肉、毛血旺、狮子头（复热即食）</p><p>东坡肉、万三肘子、叫花鸡（整只 / 切块预制</p><p>二、特色风味菜</p><p>佛跳墙、花胶鸡、猪肚鸡（预制汤羹，水浴加热）</p><p>酸菜鱼、水煮鱼（含鱼片 + 料包，加热 / 煮制）</p><p>自贡冷吃兔、麻辣兔头（需加热的预包装款）</p><p>烤鸡翅、炸猪排、小酥肉（预制炸 / 烤品，复炸 / 复热）</p><p>三、速食料理包（外卖 / 家用）</p><p>常温料理包（宫保鸡丁、咖喱鸡、黑椒牛柳）</p><p>速冻盖浇饭料包、煲仔饭料包（加热浇饭）</p><p>四、宴席 / 节庆预制菜</p><p>八宝饭、糯米鸡、团圆丸子、盆菜（加热即食）</p><p>预制烤鸭、酱板鸭（整只 / 半只，加热片皮）</p><p>五、地方小吃类（菜肴属性）</p><p>预制卤味拼盘（非开袋即食款，需加热）</p><p>预制肠粉、虾饺（速冻，蒸制即食）</p><p>这里有一个很搞笑的问题，就是麻辣兔/兔头（如果袋子上写明需要加热，就属于预制菜，如果写明开袋即食，就不属于预制菜，如果凉着也能吃，加热更好吃，就是不需要加热也能吃，不属于预制菜）</p><p>而第四条，宴席/节庆预制菜。这里就好玩了，我们都知道除了农村开席是提前备菜然后现钞现上，很多正规的大饭店、酒店都已经改成提前做好，然后放在加热炉里持续加热了。这种持续性加热的形式到底属于什么呢？按照征求意见稿来看，依然属于非预制。</p><p>有没有办法把预制菜变成非预制菜？其实非常简单，只要有中央厨房，只要由中央厨房加热后销售，或者加热后重新打包以快餐形式、盆装形式销售，面对最终用户的均不属于预制菜品。</p><p>半成品卤味，原则上属于预制菜，但进入类似“某周鸭“、”颜家辣酱鸭（已倒闭）“这样的门店后，扔到锅里加热，复煮，就不属于预制菜了。像炸五花肉连锁门店也是一样，原本属于预包装进货，而从包装拿出来，炸制之后，就不属于预制菜了，这类形式的很多。</p><p>如果你说，卖馄饨的馄饨也不是现包的，应该也算预制品了？nonono，别忘了，它属于主食类，所有主食类均不属于预制品，当然，还包括各大知名面包房的面包，其面包胚子也都来自中央厨房，没有通过流通环节直接经过门店加工，双重保障了面包不是预制菜。</p><p>《推广餐饮环节自主明示的公告（公开征求意见稿）》</p><p>这份内容发布的可以说更是经典中的经典，其主要目的是告知商户，能主动引导消费者的，就主动写明是否为预制菜，不要让用户优先主动的评判其商品是否为预制菜，不要在闹出罗永浩公开说西贝是预制菜的情况了。言外之意就是告诉像贾国龙这样的企业负责人，你没写清楚你的菜不是预制菜，且还要跟罗永浩硬刚，显然你没做好预防这类消费者的准备，还要我发布个说明文，给你提供醒呗？</p><p style="background-color: transparent;">简直是胡闹，这样一眼就看出我们偏袒你了</p><p>总结：</p><p>既然国家发布了预制菜标准的征求意见稿，基本上就意味着预制菜标准基本定型了，而修改其征求意见稿的可能性不是没有，但也只能说是微乎其微。矛盾和冲突出现在国家和人民两方面的时候，原本应该以人民为主要方向变成了以国家为倒向的政策面压制。而压制的则是另一方。</p><p>我们依然支持国家针对预制菜标准的建立。同样我们也依据征求意见稿以及说明稿要求确定什么是预制菜，什么不属于预制菜。</p><p>从此以后，我们不管那些包装好的精彩、拆包装蒸煮烤之后就可以吃的预制半成品叫做预制菜或者预制食品了，我们亲切的称之为撕袋菜。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/社会/index.html">社会</a>  标签：<a href="https://swbj.qsis.cn/tag/预制菜/index.html">预制菜</a>  标签：<a href="https://swbj.qsis.cn/tag/撕袋菜/index.html">撕袋菜</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

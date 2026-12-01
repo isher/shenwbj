@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/qfq3u3.html">
-<meta property="og:url" content="/article/qfq3u3.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/qfq3u3.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="刷手机的人活在信息茧房中，缺乏多元视角，算法设计加剧了认知分裂，信任共识被重塑。我们需主动寻求对立信息，重建公共讨论空间，重新定义共识，从无知出发，才有对话的可...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-12</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>我们正生活在一个比任何单个人类时代都更分裂的时代。</p><p>刷手机的人读不到反对自己观点的论据，因为算法替你筛掉了。政治极化的人听不进中间派的解释，因为频道里只有两种立场。年轻人和长辈不在同一个世界讨论同一件事，因为他们对"事实"的定义已经完全不同。</p><p>这不是偶然。这是技术主动设计的结果。推荐算法不是中性的分发工具，它是一个"认知过滤器"，像一只无形的手，把所有人推向同一个方向。你看到的永远是和你已有偏好匹配的信息，看到的永远是对你有利的信息。世界被折叠成了无数个平行宇宙，每一个只包含一个视角。</p><p>而最大的危险在于：我们甚至意识不到自己活在多重宇宙中。因为我们把"不同意见"等同于"错误"，把"异见"视为"噪音"。当所有人都和自己的宇宙一致时，我们以为那就是唯一的世界。其实只是我们注意力锁死的那个宇宙而已。</p><p>分裂的本质不是观点不同，而是对"共识"的定义变了。远古时代，共识是刻在部落里的。一个部落里，所有人同意捕猎，这就是共识。分歧是极少数的、危险的，需要压制。现代共识变成了可编辑的。每个人都可以有自己的信息来源，都有自己的推理路径，都有自己的"事实"——只要这些"事实"不在公共广场上被多数投票否决。这意味着：共识不再需要"所有人都同意"。它只需要"大多数人都看不见"。</p><p>当信息环境把反对声音折叠进噪音层，同意就成了默认值。我们不是在讨论同一件事，而是在各自确认自己看见的那件事。这不是"误解"，这是认知结构被改变后的必然结果。更深一层：当我们认为分歧是"人"的问题，而不仅是"信息"的问题时，我们就跳过了真正的思考。分歧不是认知问题，是结构问题。但承认这一点需要勇气——它意味着我们承认自己被设计成了不同的世界。</p><p>这引出一个更难的问题：如果信息环境已经决定了我们看见什么，我们还能"思考"吗？答案可能是"可以，但代价极高"。思考不是简单地接收和判断，它需要信息输入的多样性。一个被单一信息源喂了二十年的大脑，思考起来就像一个人在没有手电筒的情况下试图辨清黑暗中的路径——方向感是有的，但很容易走偏。更深一层：我们为自己的"聪明"辩护时，习惯把认知分裂包装成"独立思考"。但我们忽略了一个事实——独立思考的前提是多元信息输入，而我们的信息输入已经在被算法收编了。我们以为自己在自由思考，其实只是在算法选好的轨道上惯性滑行。</p><p>这不是要否定独立思考的价值。而是承认：在信息环境已被重塑的时代，"独立思考"需要一种额外的警觉。这种警觉不是更多的信息茧房，而是对自己"只看到什么"的持续追问。不是"我要获取更多信息"，而是"我所获取的，有多少是我真正选择看到的"。分歧之所以可怕，不是因为人们想法不同，而是因为人们以为自己的想法是唯一真实的世界。一旦我们开始怀疑"我的看法可能是被环境塑造的"，对话就有救了——因为我们从"谁对谁错"转向了"我们各自的世界是什么样的"。</p><p>短期：主动寻找对立信息源。不是为了改变对方，而是为了知道自己真的看见了什么。主动去看与自己立场相反的内容，不是投降，是让自己不被绑住。中期：重建公共讨论空间。在算法时代，公共广场不是被算法占据的，就是被算法消灭的。我们需要自己创造，哪怕只是在小范围内，让不同视角的人在一个物理空间里相遇，面对面地讨论。算法无法替代面对面的不确定性。长期：重新定义"共识"。当我们都意识到世界是多维的，共识不再是"所有人都同意"，而是"我们愿意承认彼此有不同宇宙，但仍然愿意对话"。这听起来温和，实际上需要极大的认知勇气，因为承认多元，等于承认自己的无知。但无知不是终点。无知是起点。从无知出发，才有对话的可能。</p><p>但无知不是终点。无知是起点。从无知出发，才有对话的可能。技术给了我们前所未有的表达自由，也给了我们前所未有的隔离自由。当我们选择不看某类信息，这是自由。当我们以为不需要看某类信息，这是被算法欺骗。认知分裂不是某个人的问题，是时代的设计。我们不是被迫分裂，是被算法喂成了分裂。敢于承认这一点，本身就是"观世事"之后的觉醒。敢于站在自己的裂缝上，看着平行宇宙的另一端，仍然愿意开口说话，这是"悟本质"的诚实。不怕分歧，不怕看见不同——怕的是以为自己的宇宙是唯一的，怕的是不敢承认别人的宇宙也是真的。这，才是这个时代最该向内思考的命题。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>  标签：<a href="https://swbj.qsis.cn/tag/分裂共识认知算法茧房无知/index.html">分裂、共识、认知、算法、茧房、无知</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

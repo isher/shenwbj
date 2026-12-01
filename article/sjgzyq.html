@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/sjgzyq.html">
-<meta property="og:url" content="/article/sjgzyq.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/sjgzyq.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="数字身份是算法绘制的特定标签，我们在社交媒体中反向塑造自我，最终可能迷失真我。它不仅是技术产物，更源于人性对确定性的渴望。算法要求稳定自我的技术逻辑，与人性流动...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-12</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>你搜自己的名字，看到的第一条是什么？</p><p>不一定是百科词条，更可能是朋友圈、微博、小红书上的头像和简介。它们共同构成了一个"数字身份"——算法绘制的人格画像，一个精确到小数点的用户标签。</p><p>但这里有一个看似微妙实则致命的问题：我们以为我们在定义"我是谁"，实际上我们在定义的是"算法认为我是谁"。社交媒体的点赞、评论、收藏，都在反向塑造"自我"的轮廓。你开始真的相信这个轮廓就是自己的样子——直到有一天，你发现它和真实的自己严重不一致。</p><p>从"观世事"看，数字身份已经不是一个"记录"的功能，而是一个"建构"的功能。以前自我介绍是介绍自己的过去，现在自我介绍是被算法重新编辑的。你的朋友圈写"温柔且坚强"，你在算法面前就成了"温柔且坚强"——但你真实的另一面，那个半夜哭过又爬起来的人，算法看不见。</p><p>这不是隐私问题，这是存在论问题。身份不是被写上去的，是算法在喂养你的那一刻，你带着它活了下去。越依赖，越安全，越虚假。你越不确定自己的真实身份，越依赖数字标签来确认自己——因为数字标签能给你一个确定的"我是"，而真实的自我是流动的、模糊的、不稳定的。</p><p>所以悟本质：数字身份和真实自我之间的关系，不是"替代"也不是"对立"，而是"共生"的悲剧。算法要求你给出一个稳定的、可预测的自我形象，这恰好与真实自我的流动性不兼容。你无法同时满足两者——要么你完全按照算法塑造的形象活着，真实自我慢慢被磨损；要么你拒绝算法，用各种方式抵抗，但抵抗本身又是一种"人设"。</p><p>这不是技术问题。这是人性和技术碰撞后产生的结构性矛盾。技术的逻辑是精确、稳定、可量化；人性的逻辑是模糊、流动、不可预测。两者不兼容，因此数字身份注定是一种"伪自我"的稳定化。它把流动的自我修剪成了一个可以展示的模型，稳定了，但你失去了一部分真实的部分。</p><p>思有度要追问：失去的这部分，重要吗？</p><p>答案两极化：对一些人来说，数字身份是安全感来源，失去它意味着焦虑和不确定性；对另一些人来说，真实自我才是锚点，数字身份是腐蚀剂，失去它意味着找回内在。没有标准答案，但有一个共同点——两者都需要诚实面对。如果你靠数字身份获得安全感，那你需要问自己：这份安全感是真实的，还是算法给的？如果你对抗数字身份，问自己：你对抗的到底是"虚假"还是"真实自我"，你只是在把假自我换成另一个假自我。</p><p>所以行有矩：短期，做一次"数字身份审计"——审视自己的社交账号，哪些是真实表达，哪些是精心经营的人设，哪些是算法期待你展现的形象。中期，定期回到没有数字标签的世界，感受一个"无标签的自己"是什么样的，不是否定数字身份，而是确认它只是工具而非目的。长期，重新锚定真实的自我，不是让它变成人设，而是让真实的自我在数字空间中也能有它的声音——不需要完美，但需要诚实。</p><p>数字身份是技术时代的"新皮肤"。它让你看起来更安全、更确定、更易展示。但它是皮肤，不是灵魂。长出灵魂的代价，是愿意承受不被理解的孤独，愿意承受数字世界的冷漠，愿意承受"你不是一个标签"的审视。但那一瞬的失重，也许反而是找回真实自我的开始。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>  标签：<a href="https://swbj.qsis.cn/tag/算法标签真实自我数字身份审视标签化/index.html">算法、标签、真实自我、数字身份、审视、标签化。</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/3ronkd.html">
-<meta property="og:url" content="/article/3ronkd.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/3ronkd.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="在中国，食品安全实际上处罚力度还是很高的，因为在中国的法律中，与食品安全相关的法律基本上是一环套一环，从标准到包装，从广告到消法，从掺杂掺假到刑事公诉，可以说一...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2023-03-10</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>在中国，食品安全实际上处罚力度还是很高的，因为在中国的法律中，与食品安全相关的法律基本上是一环套一环，从标准到包装，从广告到消法，从掺杂掺假到刑事公诉，可以说一旦栽了，远远不是没收违法所得这么简单。按根据这个流程看下来，处置在食品安全上出的问题在全球也算数数一数二的。</p><p>虽然对于质量问题、食品安全问题上国家环环相扣，严把质量关，可以是依然让老百姓觉得中国食品安全问题严重，那么问题到底出在哪里？实际上体现在以下几个问题上。</p><p>一、国土面积广。</p><p>国土面积大、行政区县多，各地都在发展生产创造人口，解决吃饭问题是基础中的基础，而国家为了吃饭问题，吃上饭、吃好饭则是问题的根本，随着社会发展的进程的加速，货币流通量的增加，生活水平的逐渐提高，人们在摄入问题上的需求也逐渐加大。但生物产品都是基于自然生产，如牛羊猪狗鸡等动物食材和各类植物资源，远远跟不上人们的需求，从而为了解决这个问题，各地农科院、研究者开启了对于人民群众满足最基本口福需求的研制，很多产品通过科学、化学的方法进行了提速。而保证大国的形象，最基本的条件就是消灭贫困，而贫困的最基本问题，就是吃不上饭饿肚子了，颗粒无收有人饿死。而中国在2020年，才正式宣布脱贫，不得不说这是一场硬仗。而在脱贫的同时，满足产品物质需求也是一部分人长久以来的追求。</p><p></p><p>二、人口众多</p><p>基于人口红利的金钱流动让巨大的车轮快速转起来。巨大的资金量和需求带动了中国快速的发展。而就目前来看，中国作为发展中国家，由于车轮转速太快，在短时前过快发展，在生产生活方面，两极分化产生的中产阶级和“资产阶级”效果极为明显，已经远超欧洲的一些老牌工业发达国家。这些过快的发展，导致执法者思想觉悟跟不上、思想认知和事物认知跟不上，很难保证老百姓对产品安全的信任。</p><p>三、责任归属<br /></p><p>在消费维权上，通常有消费投诉和经营性违法违规举报，而消费投诉内容更容易获得支持和处理，违法举报通常驳回和不予立案较多，甚至不予立案连解释都没有，其这个原因区别在于责任归属上。这个案件的最终责任是谁的，谁就成了违法成本最轻的最大保护伞。</p><p>1、投诉。通常被投诉的是乙方，即卖方，消费方作为投诉主体进行维权。调解处理方为市场监督管理局、平台方、商场、市场。</p><p>2、举报。通常举报对象为经营机构、即卖方，消费者、路人作为人民的责任和义务均有权对执法机关举报违法卖方的违法行为。<br /></p><p>在投诉属性上，执法机关、平台方、商场、市场做协商、调解工作、市场监督管理局等执法机关做行政处罚。在举报属性上，违法经营企业在执法机关管辖区域内做违法营销行为，且有人通过全国12315平台举报，那么相应执法机关是承认自己管辖区域内有违法经营呢？还是给予经查不存在违法行为的答复呢？我想这一点，大多数人都能看懂。这也是大多数人举报无果的原因。</p><p><br /></p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/市场监督管理局/index.html">市场监督管理局</a>  标签：<a href="https://swbj.qsis.cn/tag/格物思理/index.html">格物思理</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

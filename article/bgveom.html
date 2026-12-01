@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,7 +7,7 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/bgveom.html">
-<meta property="og:url" content="/article/bgveom.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/bgveom.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
@@ -18,7 +18,7 @@
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2021-06-07</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>中国的安全软件，360是流氓软件出身，强行安装浏览器插件被宣布为恶意流氓软件，后来创造了ARP病毒，又用360安全卫士来来查杀，最后一炮走红，后来腾讯又出了腾讯安全管家，基本上相同的路子和手段。腾讯安全管家不知道从哪里弄来的一个老版本过期病毒库，在2015年，我中了勒索病毒，而在2018年，同样是勒索病毒，腾讯安全管家依然无法捕获，更可笑是天天装模作样的在右下角，影响着开着速度和内存。</p><p>腾讯云上线后，腾讯云、腾讯安全管家和腾讯微信各自独立都弄了安全系统，而且相互部门不沟通，腾讯云24小时在线人工表示，微信和腾讯电脑管家关系均属于不同的部门，微信可以通知协调处理，而电脑管家则无法沟通。多么可笑呢？</p><p>再来看看误报问题。</p><p><img src="https://swbj.qsis.cn/upload/month_2106/202106071815344365.png"></p><p><br></p><p>腾讯不知道从哪里获得的内容，且在持续性的干扰你的网站，经常性显示风险，而你就要通过腾讯云的品牌经营管家来进行申诉，当然，通常都会通过，因为本来就没有风险存在。</p><p>那么为什么腾讯会这样操作呢？其实腾讯在卖两类业务产品。</p><p>其一就是监控业务</p><p><img src="https://swbj.qsis.cn/upload/month_2106/202106071820128457.png"></p><p><img src="https://swbj.qsis.cn/upload/month_2106/202106071820203696.png"></p><p>你没看错，是5400元1年的检测费用。</p><p>还有一项服务，就是腾讯的识别标志。</p><p><br></p><p><img src="https://swbj.qsis.cn/upload/month_2106/202106071822209669.png"></p><p>通过QQ聊天，发送网址给好友的时候，网址前面都会有一个认证标签，没错，这个也是腾讯在卖的产品之一。</p><p>这个服务的销售“部门”不是腾讯云公司了，而是腾讯的安全管家&nbsp;https://urlsec.qq.com/</p><p>在2018年之前，绿色认证是可以免费申请的，而在当年11月份，停止了这个业务，后来在腾讯的第三方认证服务公司，上架了此款产品的收费模式。如果没记错是每年付费5000-6000元，就可以获得这个小绿标，否则就是问号。</p><p>举个最简单的例子，china.com中华网</p><p>&nbsp;<img src="https://swbj.qsis.cn/upload/month_2106/202106071848304189.png"></p><p><img src="https://swbj.qsis.cn/upload/month_2106/202106071848383004.png"></p><p>我想，是不是你已经明白了认证的目的？没错，就是为企业创收拉，没有什么实际的安全保证的。</p><p><br></p><p>如果你的电脑上安装了腾讯电脑管家，建议不要作为它的帮凶来帮它挣钱了，卸载掉这个产品，启动windows defender 防御吧，用windows系统，还是用自带的防御更强大，而且勒索软件、病毒、木马脚本统统可以抓到，因为没有人比微软更了解windows系统了</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/网络安全/index.html">网络安全</a>  标签：<a href="https://swbj.qsis.cn/tag/腾讯云/index.html">腾讯云</a>  标签：<a href="https://swbj.qsis.cn/tag/科技互联网/index.html">科技互联网</a>  标签：<a href="https://swbj.qsis.cn/tag/社会观察/index.html">社会观察</a>       <!-- 上一篇 / 下一篇 -->
@@ -169,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -187,6 +259,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

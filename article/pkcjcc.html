@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,7 +7,7 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/pkcjcc.html">
-<meta property="og:url" content="/article/pkcjcc.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/pkcjcc.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
@@ -18,7 +18,7 @@
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-09-18</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p><img src="https://swbj.qsis.cn/upload/month_2609/202609191743291371.jpg"></p><p><span style="background-color: transparent;">今年有一阵风啊，特别邪。</span></p><p>好像八零后九零后，好多人都跑去染头发，不少还直接染成亮眼的黄毛儿。外人看着不太理解，觉得都到这个岁数了，安稳一点不好吗。可只有咱们自己心里明白，这不单单是赶时髦爱美，更像是这一代人，心底里慢慢冒出来的一点后怕，是想给自己松松绑。</p><p>张雪峰走得太突然了。四十出头，平时看着精力十足，谁能想到说倒下就倒下。这件事真给好多八零后敲了一记警钟。大家忽然就反应过来，四十多岁其实真的没我们想象那么稳妥。以前总觉得，想做的事情可以往后放一放。等孩子再大点，等工作压力轻一点，等手头事情理顺再说。就这么一年一年忍下来，好多念头压在心里藏了十几年。</p><p>看到这件事之后，不少人都想通了，人生哪里有那么多以后。有些心愿，现在不去做，说不定就再也没机会了。这也是这股染头发风背后藏着的心思。不是故意叛逆，也不是非要装年轻，就是压抑了半辈子，想试着为自己活那么一回。</p><p>我就有这么个八零后的同学。当过兵，骨子里很正直，规矩意识很强。退伍之后进了体系上班，一直留着利落的小寸头，常年都是一头黑发。在所有人印象里，他就是那种踏实稳重、靠谱的人。别说黄毛儿了，稍微扎眼一点的发型，他从来都不会考虑。</p><p>可就是这样一个人，今年趁着年假，做了一件大家没想到的事。把头发染成了特别亮的黄毛儿，远远一看，甚至有点像个 “坏人”。染完，他一个人出发，去新疆了。没有家人陪着，也没约朋友同行，就孤身一人。站在高原，吹旷野里的风。那段时间，他暂时不用做单位里靠谱的职工，不用做家里扛事的人。那段时间，他就只是他自己。旅途结束回来，上班之前，他又把头发染回了黑色。</p><p>年轻小孩染黄毛儿，大多就是喜欢张扬，图个新鲜。咱们这个年纪的人去染，味道完全不一样。算是弥补年轻时没能实现的念想，也是给自己一次短暂的出逃。</p><p>从小到大，一路都在学着克制，学着懂事。读书要听话，上班要守规矩，做人要端正，凡事都要顾及旁人的眼光。一辈子都在迁就别人，常常唯独忽略了自己。</p><p>张雪峰这件事，让很多人惊醒。人这一生最大的遗憾，往往不是做错了什么，而是守着条条框框，从来没有好好顺着自己心意活过。</p><p>所以才有了这阵，看着有点邪的风。越来越多八零九零后，试着换个样子，抽空奔赴想去的地方，把藏了很久的心愿拿出来完成。不需要所有人理解，也不需要谁来赞同。只是不想等到最后才后悔，一辈子都活在标准答案里面，没热烈地为自己活一次。</p><p>一头亮眼的黄毛儿，一场独自的远行。看着好像出格，其实就是中年人一种很温和的自救。身上的责任当然还在。不过我们慢慢懂了，不用一直紧绷着。余下的日子，别一味硬扛忍耐。想体验的，就去体验，属于自己的那份浪漫，该拿回来就拿回来。</p><p><span style="background-color: transparent;">人到中年慢慢看清，及时顺着自己心意好好活，才不算辜负这一生。</span></p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/格物思理/index.html">格物思理</a>  标签：<a href="https://swbj.qsis.cn/tag/中年觉醒/index.html">中年觉醒</a>  标签：<a href="https://swbj.qsis.cn/tag/生命无常/index.html">生命无常</a>  标签：<a href="https://swbj.qsis.cn/tag/身份解绑/index.html">身份解绑</a>  标签：<a href="https://swbj.qsis.cn/tag/自我释放/index.html">自我释放</a>  标签：<a href="https://swbj.qsis.cn/tag/世俗规训/index.html">世俗规训</a>  标签：<a href="https://swbj.qsis.cn/tag/迟来心意/index.html">迟来心意</a>  标签：<a href="https://swbj.qsis.cn/tag/向内取悦/index.html">向内取悦</a>       <!-- 上一篇 / 下一篇 -->
@@ -169,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -187,6 +259,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

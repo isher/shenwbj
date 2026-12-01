@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/dxggls.html">
-<meta property="og:url" content="/article/dxggls.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/dxggls.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="大多数人不喜欢听批评，而优秀人士则能接受批评，因为他们知道批评是帮助成长的的途径。反馈分为客观事实和情绪宣泄，前者是改善需要，后者则纯属个人感受。接受了批评的人...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-09-04</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>我从小就不排斥被批评。在我的固有认知里，只有别人点出我的问题，我才能知道自己错在哪里，进而实现更好的成长。我一直都明白这套逻辑，只是看过一些真实案例，再结合我早期做 IT 技术、后期接触快消品行业的所见，让我把这份认知梳理得更加通透，也更能理解：为什么越是优秀的人，反而越愿意接纳批评的声音。</p><p>大部分人听到负面评价，第一反应都是防御。听到夸奖，内心会觉得安稳舒服。可一旦听到批评，心里就会不舒服，本能地想要辩解、回避，甚至会反感那个提出问题的人。很多人会下意识认为，批评，就是在否定自己这个人。</p><p>后来我慢慢体会到，赞美，大多只能确认我们已经做得不错的地方。那些我们看不见的盲区，藏在习惯当中的疏漏，几乎不会从夸奖里面显现出来。只依靠自己复盘反思，很容易困在自身的认知闭环里面，很多问题，自己始终察觉不到。</p><p>我看过马斯克的几个案例，感触很深。有位中国网友在社交平台随口吐槽，Glo AI 体验很差，直言产品表现糟糕。手握平台权限的马斯克，没有删帖、没有限流，没有去压制这条负面声音。他选择相信用户真实的使用感受，主动追问细节，直接同步给到技术负责人。不到二十四小时，副总裁就私信这位网友收集更多问题，还专门授权他发帖集中汇总用户反馈。一句普通网友的吐槽，直接推动内部整改。</p><p>这不是偶然。曾经一位车主七岁的女儿，发现特斯拉绘图功能的 bug，新画画的时候旧笔触会莫名消失，拍视频公开反馈。马斯克看到之后，问题很快就通过 OTA 升级修复。现在电车普遍在用的宠物模式，最初也只是普通网友的一条建议，马斯克简单回复一句 yes，跳过层层繁琐审批，功能迅速落地，之后整个行业都跟着跟进。</p><p>普通用户的吐槽、小孩子发现的小故障、网友随口的想法，能够直达决策层，最后变成产品更新。反观不少企业，遇到负面反馈，优先维护面子与声誉，把提意见的人当成麻烦，问题反而被搁置掩盖。</p><p>而在我早期做 IT 行业、做技术的时候，以及后期接触快消品行业的时候，见过另一种完全相反的状态。不少从业者，包括一些企业负责人，极度惧怕别人点出自身或者企业的问题。一旦你指出漏洞，他们第一反应不是核实事实、思考如何修正，而是生出很强的对抗情绪。在他们眼里，指出问题等同于攻击尊严，满心想着反驳、压制提意见的人，唯独不愿意着手改变现状。</p><p>两种截然不同的反应，根源在于心态的差别。</p><p>我渐渐明白，强者接纳批评，并不是享受被否定的滋味。他们能够把 “对事的指出问题” 和 “对人的全盘否定” 分离开。批评指向的，是这件事的缺陷，而不是我这个人一无是处。自尊不会第一时间跳出来防御，负面反馈就变成一份低成本的纠错线索，可以实现更快速的更正。</p><p>当然，愿意听批评，不代表不分好坏全盘接收。我也意识到要做过滤：一类是事实层面的问题，哪里出错、哪里有漏洞、带来怎样客观后果，这类反馈价值很高，可以拿来修正；另一类只是单纯的情绪宣泄、个人好恶，听听就好，不必拿来改造自己。</p><p>人的成长本来有两条路。一条是靠自己不断踩坑碰壁，慢慢摸索醒悟；另一条，借助外部有效的负面反馈，直接找准病灶，快速完成更正。乐于听见批评，本质上，就是选择一条效率更高的成长路径。接纳批评不等于自我否定，重视改正，也不需要全盘推翻自己过往。关键就在于分清：哪些是真正需要修正的问题，哪些仅仅只是别人的情绪。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>  标签：<a href="https://swbj.qsis.cn/tag/批评/index.html">批评</a>  标签：<a href="https://swbj.qsis.cn/tag/人生成长/index.html">人生成长</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

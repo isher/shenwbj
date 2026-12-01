@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/sv3xqj.html">
-<meta property="og:url" content="/article/sv3xqj.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/sv3xqj.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="当AI能写报告、做分析、做决策，最刺痛人的问题不是"它能做什么"，而是"人不做什么"。我们已经进入一个奇怪的时代：人们更依赖机器完成思考，但反而觉得自己更"聪明...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-10</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>当AI能写报告、做分析、做决策，最刺痛人的问题不是"它能做什么"，而是"人不做什么"。</p><p>我们已经进入一个奇怪的时代：人们更依赖机器完成思考，但反而觉得自己更"聪明"。简历筛选变成机器做的，数据分析交给AI的，甚至日常对话里，很多人更愿意问AI一个问题，而不是问一个相关的朋友。这不是效率的进步，这是思考功能的让渡。</p><p>从"观世事"的角度看，这一轮自动化浪潮的本质不是简单的技术升级，而是一次认知功能的重新分配。过去，人类的价值锚定在"认知"，思考、判断、分析是核心竞争力。现在，这些功能正在被AI接管，但人类并没有相应地找到新的价值锚点。结果是什么？很多人并没有变得更"厉害"，反而变得更"轻"了——因为人的价值被按在了"处理信息"上，而不是"创造意义"上。</p><p>这使问题变得更严肃。因为如果AI接管了思考，那"人"还剩下什么？</p><p>这个问题不是技术焦虑。技术焦虑是"AI会不会替代我"——这是恐惧，是预期管理。但更深的追问是哲学层面的：当思考本身可以被工具化，"人"的哲学定义还成立吗？</p><p>在康德的意义上，"人"的价值在于它能进行理性判断，这不是一种"功能"，而是一种"本质"。如果理性判断可以被算法替代，那"理性人"这个概念就需要重新审视。但这并不意味着人类没有价值——恰恰相反，意味着人类的价值必须被重新锚定到别处。</p><p>那处是哪里？</p><p>从"悟本质"看，AI做不了的是"感受"和"追问"。AI可以分析数据、生成方案、优化流程，但它不理解"为什么"，不理解"值不值得"，不理解"这件事对我意味着什么"。这不是它的能力边界，而是它的存在方式决定的——它没有"对"这个维度。</p><p>所以思有度要问的是：在这个人机分工不断细化的时代，"人"到底不可替代的是什么？</p><p>答案是：不是"知道答案"，而是"知道问问题"。AI永远在寻找最优解，但人类的价值在于提出更好的问题。一个能提出"值不值得"问题的决策者，比一个只能给出最优方案的分析者更有价值——因为前者的判断建立在感受和判断之上，后者的判断建立在数据和逻辑之上。</p><p>这意味着，当AI接管了"分析"功能时，人的核心价值反而更凸显了——因为你要把"感受"和"追问"做进去，才能得出有判断力的决策。人不是被AI替代的，人被剥离了分析功能后，露出了更本质的感知和追问能力。这不是悲壮，这是重新认识自己的机会。</p><p>那么行有矩：短期，主动参与决策过程而非仅仅让AI出方案——关键不在于AI的分析不好，而在于你的"为什么"和"值不值得"里，包含了不可替代的维度。中期，在职业和生活中有意识地保留"提出好问题"的位置，而不只是"执行好方案"。长期，培养一种"人机协作"的能力：不是与AI竞争，而是在AI擅长的领域中找到自己不可替代的位置——提问、判断、感受、追问。</p><p>自动化时代的人机关系，不是替代关系，是分工关系。分工的前提是双方都有存在的理由。AI有理由因为它在追求效率；人有理由因为在思考的价值上不可替代。前提是——你尊重这种不可替代性，而不是让AI替你做判断。</p><p>当机器开始思考，人必须重新学会"感受"和"追问"。这是焦虑，更是觉醒。觉醒不是"我不能让AI做这件事"，而是"我需要知道这件事该不该自己来做"——这个"该不该"的判断，才是人不可替代的核心能力。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>  标签：<a href="https://swbj.qsis.cn/tag/实操方略/index.html">实操方略</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

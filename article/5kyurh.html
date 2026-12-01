@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/5kyurh.html">
-<meta property="og:url" content="/article/5kyurh.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/5kyurh.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="我们正经历着注意力的坍塌，这不是比喻，是神经科学证明的“注意力消融”现象，源于短视频对大脑默认网络的不断刷新。当我们将目光固定于短视频、沉浸在“观世事”的表象时...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-12</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>从"专注3小时"到"3分钟出一个结论"，我们每个人的注意力都在经历一场无声的坍塌。这不是比喻，是从神经科学角度正在发生的真实变化。</p><p>短视频改变的不仅是内容的时长，而是整个注意力生态的底层逻辑。一个正在刷视频的大脑，它的默认网络——负责持续专注和深度思考的那套神经网络——正在被间歇性的快速刺激反复打断后，被迫重新校准。大脑的适应速度永远比我们的意志快，所以它不会真的"停掉"，而是会滑向一个更浅的专注模式。</p><p>这不是人的问题，是时代的问题。更准确地说，是设计的问题。每一次滑动、每一次弹窗、每一次红点提示，都在对大脑做微量的注意力劫持。你以为自己在刷视频，其实是你的注意力在无意识地漂移，被内容反复牵引，从未真正停下来过。</p><p>"注意力消融"这个词，捕捉的就是这个过程的本质：注意力不再是一个可以主动收放的器官，它正在变成一个被持续脉冲不断刷新、不断偏移的客体。你越想收回，它越跑，直到你习以为常，以为"就是这样"。</p><p>这引出一个更深的问题：如果我们被动接受了这个变化，就像被动接受算法推荐一样，那我们的"观世事"还成吗？</p><p>观世事要求你看见表象之下的结构。当短视频的崛起代表的是商业利益而非人的需求时，我们需要追问：注意力被消融，真的只是方便吗？还是有人故意在利用人脑加工机制的弱点？答案几乎肯定是后者。短视频的每一条推荐，都是针对人类多巴胺回路的弱点设计出来的。你不是在消费内容，你是在被消费。</p><p>但更深层，问题不在"谁吃了什么"，而在"我们是否还意识到自己在被消费"。如果意识不到，观世事就退化成被动接受——你看见了世界的样子，但不知道世界以什么方式塑造了你看见的方式。</p><p>这引向悟本质。注意力消融的本质不是"人专注力差"，而是注意力本身的结构性退化。这不是哪个人的问题，是注意力被长期使用后神经回路的适应性改变。就像长跑运动员奔跑多年后，肌肉不会酸痛 anymore，但也不会更强的酸痛。注意力也一样——长期使用后，它变得更"轻"了，更"碎"了，更易被分散。</p><p>注意力的退化不可逆吗？神经科学给出的答案是：部分不可逆。长期低专注训练后，大脑对深度注意力的需求阈值会升高，你需要越来越强的刺激才能维持同样的注意力强度。这不是"习惯"能解决的，这是结构性变化。</p><p>所以思有度要追问的不是"我能不能放下手机"，而是"在什么条件下，注意力可以恢复"。答案可能是：不是通过意志力对抗习惯，而是通过结构性改变——比如减少主动暴露在高刺激环境中的时间，增加需要深度参与的活动。注意力训练不是"多一点少一点的问题"，而是"环境设计的问题"。</p><p>最后行有矩：短期，每天给自己安排一段"无屏时间"，不是活动手机，而是把注意力锚定在真实事物上——一块石头、一杯茶、一段散步。中期，在信息消费上建立结构性约束，比如取消推送通知，用固定时间窗口刷信息，而不是随时随地在刷。长期，重新把注意力作为最核心的"资产"，在生活里给它保留一个不被碎片化干扰的角落。注意力消融不是衰退，是教训。承认教训，就是行有矩的开始。</p><p>当你不再追问"为什么我只看短视频"的时候，你就已经在消融的世界里，住下了。当你开始想"怎样重建专注力"，消融还来得及被截断。注意力的回弹，取决于你是否愿意在崩塌中重新寻找锚点。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/认知心理/index.html">认知心理</a>  标签：<a href="https://swbj.qsis.cn/tag/无屏时间定机制/index.html">无屏时间、定机制</a>  标签：<a href="https://swbj.qsis.cn/tag/长期训练/index.html">长期训练</a>  标签：<a href="https://swbj.qsis.cn/tag/注意力消融/index.html">注意力消融</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

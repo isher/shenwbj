@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/u6jdzs.html">
-<meta property="og:url" content="/article/u6jdzs.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/u6jdzs.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="子女普遍忽视检查父母手机，新型养老诈骗披着孝心应用外衣，通过循环播放录播内容洗脑、在二级域名内隐藏违规入口、窃取通讯录实现裂变传播、开发A版合规"B版"收割、构...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-11-02</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>常回家看看，有一种圈套专骗老年人</p><p>很多子女孝顺父母，常关心衣食冷暖、身体健康，却常常忽略最关键的一点：很少认真翻看父母的手机。</p><p>当下针对中老年群体的隐性诈骗、诱导消费，早已脱离了老式短信、电话骗局。大多伪装成「适老化便民软件」「养老直播平台」，界面大字简洁、板块清晰适配老人视觉习惯，看似贴心惠民，实则是专门针对老年人认知短板打造的围猎陷阱，隐蔽性极强、甄别难度极高。</p><p>这类灰产养老软件不需要集齐所有漏洞，只要命中两条及以上特征，即可判定为高风险、疑似隐性诈骗工具，家人务必立刻警惕、卸载清理。</p><p>一、假直播、真录播，长期温水洗脑</p><p>这类老年软件最典型的特征：页面日常空白干净，无正规资讯内容，只在固定时段推送所谓 “养生直播”。但绝大多数并非真人实时直播，全部是提前录好的视频循环播放。预制统一的康养话术、福利套路、产品引导，24 小时轮播单向灌输。利用老人对健康的焦虑、对免费礼品的信任，长期反复洗脑，慢慢扭转认知，诱导老人高价购买保健品、三无康养器械，极易造成非理性消费，甚至耽误正常就医。</p><p>二、海量域名 + 多级子域名隐藏违规入口，规避监管</p><p>这是网络诈骗、博彩、灰产收割的标志性操作。正规平台一个主体、一个主站、少量域名，业务透明。而高危养老平台，会在同一公司备案下囤积几十个域名、APP 备案资质。更隐蔽的是：主域名空置、空白、无任何内容，用来应付工信部、监管抽查。真正的直播入口、带货页面、洗脑传播链路，全部藏在二级、三级子域名中。层层套壳、多端口分流，一旦某一个入口被封，立刻切换备用域名继续运营，极难被彻底打击。</p><p>三、后台静默窃取隐私，啃食老人社交圈层</p><p>这类 APP 安装后，会刻意诱导老人允许通讯录、相册、存储权限。老人无安全意识，一键授权后，后台长期静默上传隐私数据。包括全部通讯录联系人、手机照片、本地留存信息。其目的完全不是服务优化，而是批量抓取老年人的同龄圈层、亲友联系方式。通过扒取的私域人脉，不断扩散传播、拉新引流，实现 “骗一个、圈一群” 的裂变式收割。</p><p>四、APP 存在 AB 双版本，内外两套内容、专门骗老人</p><p>这类平台普遍采用审核版、收割版双端分离的黑套路：A 版：应用商店公开上架，内容干净、合规克制、无明显带货洗脑内容，专门用来应付应用市场审核、监管抽查、子女查验。B 版：私域专属特供版，不在商店上架，仅通过社群链接、私有更新、账号特征推送分发。同款图标、同款名称，但内部全是重度洗脑话术、虚假养生科普、高强度带货套路。很多子女查商店版本没问题，就放下戒备，殊不知老人手机里装的是暗藏镰刀的特殊版本。</p><p>五、多重私域社群闭环，牢牢锁死老年群体</p><p>整套诈骗传播拥有双重私域锁客体系：前期通过外部微信群大范围引流，分发安装包、吸引老人下载 APP；下载完成后，再引导加入 APP 内部专属用户群。微信群 + 软件内社群双重兜底，持续输出统一话术、发放小额福利、制造群体氛围、管控舆论。源源不断拉入新老人、持续固化错误认知，形成封闭闭环，让老人长期深陷骗局、难以被家人劝醒。</p><p>养老骗局最可怕的地方，从来不是粗暴的强制诈骗，而是温柔、长期、系统性的精准围猎。它抓住老年人的孤独感、健康焦虑、贪小福利的心理，通过录播洗脑、多级域名躲监管、隐私扒取裂变、AB 版本伪装、多重社群锁客的全套成熟黑产链路，悄悄蚕食老人一辈子攒下的养老积蓄。真诚提醒所有子女：常回家看看，不止陪伴冷暖，务必定期自查父母手机。</p><p>只要陌生养老 APP 命中以上任意两项特征，无需犹豫，全部高危、立即卸载。多一份细心排查，就能守住父母安稳的晚年，守住他们辛苦一生的血汗钱。</p>      </div>
  标签：<a href="https://swbj.qsis.cn/tag/格物思理/index.html">格物思理</a>  标签：<a href="https://swbj.qsis.cn/tag/家庭/index.html">家庭</a>  标签：<a href="https://swbj.qsis.cn/tag/老人/index.html">老人</a>  标签：<a href="https://swbj.qsis.cn/tag/防骗提示/index.html">防骗提示</a>       <!-- 上一篇 / 下一篇 -->
@@ -168,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -186,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>

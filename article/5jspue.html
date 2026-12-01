@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,18 +7,18 @@
     <meta name="format-detection" content="email=no">
     <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://swbj.qsis.cn/article/5jspue.html">
-<meta property="og:url" content="/article/5jspue.html">
+<meta property="og:url" content="https://swbj.qsis.cn/article/5jspue.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
     <link rel="alternate" type="application/rss+xml" href="https://swbj.qsis.cn/rss.xml" title="深悟笔记 RSS 订阅">
 
-<meta name="thumbnail" content="https://swbj.qsis.cnupload/images/swbj-logo-300.jpg">
+<meta name="thumbnail" content="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg">
 <meta name="description" content="在电商清仓市场中，大码运动鞋价格往往最低，而主流码却高价销售。具体原因包括：1大人群理性观望，商家低价引流；青春期学生刚需被放大，引发价格背离；体测营销导致适合...">
 <meta property="og:type" content="article">
 
     <meta http-equiv="Cache-Control" content="no-siteapp">
 <meta name="application-name" content="深悟笔记｜原创文章站" />
 <meta property="og:site_name" content="深悟笔记｜原创文章站">
-    <link rel="icon" type="image/svg+xml" href="https://swbj.qsis.cn/upload/images/favicon.svg">    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="x-dns-prefetch-control" content="on">
     <meta name="site" content="https://swbj.qsis.cn">
     <meta property="og:image" content="upload/images/favicon.svg">
@@ -70,8 +70,8 @@
                                  `      |
 -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.css">
-<script src="https://swbj.qsis.cn/files/vendor/swiper/8.4.7/swiper-bundle.min.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3637491388974545" crossorigin="anonymous"></script><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var el = document.querySelector('.swiper-container');
@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 <div class="container">
   <div id="search-result"></div>
- </div><!-- 文章双栏主体 -->
+ </div>
+﻿<!-- 文章双栏主体 -->
 <div class="container">
   <div class="article-row">
     <!-- 文章内容 -->
@@ -125,7 +126,78 @@ document.addEventListener('DOMContentLoaded', function(){
         <span>2026-08-30</span>
 深悟笔记 作者：乔硕      </div>
       
-<span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
+<div class="qstts-box" style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;"><button type="button" id="qstts-toggle" style="cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;font-size:14px;">▶️</button><label for="qstts-rate">语速：</label><input type="range" id="qstts-rate" min="0.1" max="2" step="0.1" value="1"><span id="qstts-rate-val">1</span></div><script>
+(function () {
+    function qsInit() {
+    var btn = document.getElementById('qstts-toggle');
+    if (!btn) return;
+    var art = document.getElementById('article-content');
+    if (!art) { var box = btn.closest('.qstts-box'); if (box) box.style.display = 'none'; return; }
+    var playing = false, idx = 0, sentences = [];
+    var rateControl = parseFloat('{$defaultRate}') || 1;
+    var rateEl = document.getElementById('qstts-rate');
+    var rateVal = document.getElementById('qstts-rate-val');
+    var isWeb = {$isWebJs};
+    var audio = isWeb ? null : new Audio();
+    var proxy = '{$proxy}';
+    var providerKey = '{$pkey}';
+    var lang = '{$lang}';
+    function split(){ var t = art.innerText || ''; sentences = t.split(/([。！？!?；;\n])/).filter(function (s) { return s.trim() !== ''; }); idx = 0; }
+    function stop(){
+        playing = false;
+        if (isWeb) { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        else { audio.pause(); audio.removeAttribute('src'); }
+        if (btn) btn.textContent = '▶️';
+    }
+    function playNext(){
+        if (idx >= sentences.length) { stop(); return; }
+        var text = sentences[idx++];
+        if (isWeb) {
+            if (!('speechSynthesis' in window)) { stop(); return; }
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.rate = rateControl;
+            u.onend = function () { playNext(); };
+            u.onerror = function () { stop(); };
+            speechSynthesis.speak(u);
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'synth'); fd.append('key', providerKey); fd.append('text', text); fd.append('rate', String(rateControl));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', proxy, true); xhr.responseType = 'blob';
+        xhr.onload = function () {
+            if (xhr.status === 200 && xhr.response && xhr.response.size > 0) {
+                var url = URL.createObjectURL(xhr.response);
+                audio.src = url;
+                audio.onended = function () { URL.revokeObjectURL(url); playNext(); };
+                audio.play();
+            } else {
+                var r = new FileReader();
+                r.onload = function () { try { var j = JSON.parse(r.result); if (j && j.error) alert('朗读失败：' + j.error); } catch (e) {} stop(); };
+                r.readAsText(xhr.response);
+            }
+        };
+        xhr.onerror = function () { stop(); };
+        xhr.send(fd);
+    }
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (playing) { stop(); }
+            else { split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    if (rateEl) {
+        rateEl.addEventListener(isWeb ? 'input' : 'change', function () {
+            rateControl = parseFloat(rateEl.value) || 1;
+            if (rateVal) rateVal.textContent = rateControl;
+            if (playing && !isWeb) { stop(); split(); playing = true; btn.textContent = '⏸️'; playNext(); }
+        });
+    }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', qsInit); }
+    else { qsInit(); }
+})();
+</script><span class="qstts-help" title="阅读功能依靠调用 TTS 系统开放接口，支持安卓、iOS、Windows、Linux 几乎所有系统，鸿蒙系统无法语音阅读请联系手机售后。"> ❓ </span>
       <div id="article-content" class="article-content">
  <p>很多人买运动鞋，都有一个固定认知：鞋子越大、用料越多，价格理应越贵。但在当下的电商球鞋清仓市场里，这套常理已经完全失效。在部分知名运动鞋品牌的旧款在售阶段，会出现非常反常识的尺码价格倒挂，目前很多跑鞋系列新一代还未正式上市，市场只能继续售卖去年的秋季老款，恰逢换季节点，消费者不敢贸然购入夏款鞋，怕气候更替穿不了、快速过时，整体购鞋心态偏保守。也正是这个特殊窗口期，不同鞋码对应的人群、需求、消费心态完全不一样，最终造成同一款鞋，尺码不同、价差巨大的现象。</p><p>45 码及以上的超大码本身属于极端小众尺码，现实中成年男性极少穿着，不管是新款还是旧款，常年需求低迷、几乎不动销，商家库存积压严重，很难卖出。为了让商品页面显示低价、吸引搜索流量，45 码超大码往往是全链接最低价，基本一两百元就能入手，纯粹是商家用来引流的炮灰尺码。而 42、43 码这类成年主流尺码，覆盖绝大多数成年男性，本应该是大众黄金码，实际价格同样很低，大多也是一两百元清仓。</p><p><div class="ad-slot" data-ad-id="ad_1" data-ad-context="post"></div>
 <script src="https://swbj.qsis.cn/ads/ad_1.js"></script></p><p>核心原因不是缺货、不是品质问题，而是人群消费心态，穿 42、43 码的成年男性买鞋更理性，熟悉产品迭代逻辑，大家都清楚新一代鞋款即将更新，只是暂时没有发布，成熟消费者普遍选择观望等待新款，并不愿意为上一年的老款买单。即便北方地区入秋降温更快，存在提前换鞋的刚需，也只是少量零散购买，整体市场购买力偏弱，老款库存量大、接盘人群少、动销极差，商家为了快速清库存、腾出货位留给秋冬新品，只能压低价格批量甩货。</p><p>最反常的是 41 码，这个尺码高度集中在十三四岁、十四岁半的青春期少年群体，也是近几年球鞋市场最核心的收割人群。近几年，部分运动鞋品牌、线上电商以及线下实体店，统一抓住中学生体育体测作为核心营销噱头，不管是网店宣传文案、短视频种草，还是实体店促销员的口头推销，几乎所有话术都围绕 “体测专用、提分必备” 展开，精准拿捏家长和学生的刚需焦虑。</p><p>但这里藏着一个绝大多数人不知道的误区，体测项目不同，适配的鞋子完全不一样，长跑、短跑、立定跳远、各类综合体能项目，对鞋子的稳定性、抓地力、鞋底回弹、重心高度的要求天差地别，市面上热度很高的各类跑鞋，只适配部分跑步项目，并不适合跳远这类爆发类项目。可市场舆论和销售引导一味炒作跑鞋热度，让跑鞋成为体测爆款，反而让真正适配学生日常体测、兼顾全项目的综合训练鞋无人问津。</p><p>对于十三四岁的中学生来说，上学通勤、日常训练、全套体测项目，不可能随身携带两三双鞋子替换，一双适配所有场景、所有体测项目的综训鞋，才是最实用的选择，却被铺天盖地的跑鞋营销彻底掩盖。也正因青春期学生的刚需被刻意放大，41 码成为市场里的硬通货，这个年龄段孩子运动量大，上学、体测都有穿鞋刚需，鞋子损耗快，他们大多不懂新旧款迭代逻辑，不会长期观望，换季就必须换鞋，需求刚性且不可拖延。</p><p><div class="ad-slot" data-ad-id="ad_1" data-ad-context="post"></div>
@@ -170,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		</a>
 </div>
 
-<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://s.qsis.cnupload/images/swbj-logo-300.jpg "></a></div>
+<div class="sidebar-box"><a href="https://swbj.qsis.cn/swbj.html" title="关于深悟笔记和QSIS.CMS"><img src="https://swbj.qsis.cn/upload/images/swbj-logo-300.jpg "></a></div>
 
       <!-- 文章分类 
       <div class="sidebar-box">
@@ -188,6 +260,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </div>
 
 <!-- 底部 -->
+
 <div class="friend-link">
   <div class="container">
   	 <h3 class="list-title">链接</h3>
